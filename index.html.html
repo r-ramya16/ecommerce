@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E‑Shop · Login & Register</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+    body {
+      background: #f0f5fd;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1300px;
+      width: 100%;
+      background: white;
+      border-radius: 36px;
+      box-shadow: 0 20px 60px rgba(0, 20, 40, 0.12);
+      padding: 30px 35px;
+      transition: all 0.2s;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 26px;
+      font-weight: 700;
+      color: #0b2b4a;
+    }
+    .brand i { color: #2a7de1; font-size: 30px; }
+    .auth-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+    .auth-btn {
+      background: transparent;
+      border: 1.5px solid #d0dbe8;
+      padding: 10px 26px;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 15px;
+      color: #1f3a5c;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+    }
+    .auth-btn.active {
+      background: #1a4b7a;
+      border-color: #1a4b7a;
+      color: white;
+      box-shadow: 0 6px 14px rgba(26, 75, 122, 0.25);
+    }
+    .auth-btn:hover { transform: scale(1.02); background: #e8f0fe; }
+    .auth-btn.active:hover { background: #0f3a60; }
+
+    /* Login / Register Panels */
+    .login-panel {
+      background: #f9fcff;
+      border-radius: 28px;
+      padding: 28px 32px;
+      margin-bottom: 30px;
+      border: 1px solid #e9f0f8;
+      display: none;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 20px 30px;
+    }
+    .login-panel.show { display: flex; }
+    .login-panel .field { flex: 1 1 200px; }
+    .login-panel label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #2b4b6e;
+      display: block;
+      margin-bottom: 5px;
+    }
+    .login-panel input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #d7e2ee;
+      border-radius: 60px;
+      font-size: 14px;
+      background: white;
+      transition: 0.2s;
+    }
+    .login-panel input:focus {
+      outline: none;
+      border-color: #2a7de1;
+      box-shadow: 0 0 0 4px rgba(42, 125, 225, 0.15);
+    }
+    .login-panel .login-submit {
+      background: #1f5b96;
+      border: none;
+      padding: 12px 36px;
+      border-radius: 60px;
+      color: white;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 8px 18px rgba(26, 75, 122, 0.2);
+      border: 1px solid #1f5b96;
+    }
+    .login-panel .login-submit:hover { background: #12416b; transform: scale(1.02); }
+    .login-error {
+      color: #c24646;
+      font-size: 14px;
+      font-weight: 500;
+      margin-left: 10px;
+      width: 100%;
+    }
+    .login-success {
+      color: #1f8b4c;
+      font-size: 14px;
+      font-weight: 500;
+      margin-left: 10px;
+      width: 100%;
+    }
+    .action-link {
+      background: none;
+      border: none;
+      color: #2a7de1;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: underline;
+      margin: 0 5px;
+    }
+    .action-link:hover { color: #12416b; }
+    .panel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .panel-actions span { color: #4a668a; font-size: 14px; }
+
+    /* Dashboard Grid */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-top: 10px;
+    }
+    @media (max-width: 760px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .container { padding: 20px; }
+    }
+    .admin-dash, .user-dash {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 24px 25px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.02);
+      border: 1px solid #eef5fd;
+    }
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #eaf1fa;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .dash-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1f3a5c;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dash-header h2 i { color: #2a7de1; }
+    .badge {
+      background: #e5eff9;
+      color: #1a4b7a;
+      border-radius: 60px;
+      padding: 5px 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .logout-btn {
+      background: #e74c3c;
+      border: none;
+      padding: 6px 18px;
+      border-radius: 60px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.15s;
+    }
+    .logout-btn:hover { background: #c0392b; }
+
+    /* Products */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 18px;
+      margin: 20px 0 12px;
+    }
+    .product-card {
+      background: #fafdff;
+      border-radius: 20px;
+      padding: 14px 12px 16px;
+      border: 1px solid #e5eef9;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .product-card img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 16px;
+      background: #eef3f9;
+      margin-bottom: 10px;
+    }
+    .product-card .pname { font-weight: 600; color: #1f3a5c; font-size: 15px; }
+    .product-card .pprice { color: #1f5b96; font-weight: 700; font-size: 16px; margin: 4px 0 8px; }
+    .product-card .paction {
+      background: #eef3f9;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1f3a5c;
+      cursor: pointer;
+    }
+    .product-card .paction:hover { background: #d3e2f5; }
+
+    /* Orders */
+    .order-list { margin-top: 12px; max-height: 300px; overflow-y: auto; }
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 6px;
+      border-bottom: 1px solid #eaf1fa;
+      font-size: 15px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .order-item:last-child { border-bottom: 0; }
+    .order-status {
+      background: #d9e6f5;
+      padding: 2px 14px;
+      border-radius: 40px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a4b7a;
+    }
+    .order-status-select {
+      padding: 4px 10px;
+      border-radius: 30px;
+      border: 1px solid #b6cde0;
+      background: white;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    /* Add product */
+    .add-product-area {
+      background: #f2f8ff;
+      border-radius: 20px;
+      padding: 18px;
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 16px;
+    }
+    .add-product-area input {
+      flex: 1 1 130px;
+      padding: 10px 14px;
+      border: 1px solid #d7e2ee;
+      border-radius: 60px;
+      background: white;
+    }
+    .add-btn {
+      background: #1f5b96;
+      border: none;
+      padding: 10px 28px;
+      border-radius: 60px;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .add-btn:hover { background: #12416b; }
+
+    /* User tracking */
+    .track-area {
+      background: #f2f8ff;
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .track-area input {
+      flex: 2 1 180px;
+      padding: 12px 18px;
+      border: 1px solid #d7e2ee;
+      border-radius: 60px;
+    }
+    .track-area .track-btn {
+      background: #2a7de1;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 60px;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .track-result {
+      margin-top: 14px;
+      padding: 12px 18px;
+      background: white;
+      border-radius: 30px;
+      border: 1px solid #d7e2ee;
+      color: #1f3a5c;
+    }
+    .divider { margin: 18px 0 10px; border-top: 2px dashed #dde8f3; }
+    .msg { margin-top: 10px; font-size: 14px; color: #1f5b96; }
+  </style>
+</head>
+<body>
+<div class="container" id="app">
+
+  <div class="top-bar">
+    <div class="brand"><i class="fas fa-cube"></i> ShopNest</div>
+    <div class="auth-buttons" id="roleToggle">
+      <button class="auth-btn active" id="showAdminLoginBtn"><i class="fas fa-user-shield"></i> Admin</button>
+      <button class="auth-btn" id="showUserLoginBtn"><i class="fas fa-user"></i> User</button>
+    </div>
+  </div>
+
+  <!-- Admin Login Panel -->
+  <div id="adminLoginPanel" class="login-panel show">
+    <div class="field"><label><i class="fas fa-envelope"></i> Email</label><input type="email" id="adminEmail" placeholder="your-email@example.com"></div>
+    <div class="field"><label><i class="fas fa-lock"></i> Password</label><input type="password" id="adminPassword" placeholder="••••••••"></div>
+    <button class="login-submit" id="adminLoginBtn"><i class="fas fa-sign-in-alt"></i> Login</button>
+    <div id="adminLoginError" class="login-error"></div>
+    <div class="panel-actions">
+      <span>New user? <button class="action-link" id="adminRegisterLink">Create account</button></span>
+      <span><button class="action-link" id="adminForgotBtn">Forgot password?</button></span>
+    </div>
+  </div>
+
+  <!-- User Login Panel -->
+  <div id="userLoginPanel" class="login-panel">
+    <div class="field"><label><i class="fas fa-envelope"></i> Email</label><input type="email" id="userEmail" placeholder="your-email@example.com"></div>
+    <div class="field"><label><i class="fas fa-lock"></i> Password</label><input type="password" id="userPassword" placeholder="••••••••"></div>
+    <button class="login-submit" id="userLoginBtn"><i class="fas fa-sign-in-alt"></i> Login</button>
+    <div id="userLoginError" class="login-error"></div>
+    <div class="panel-actions">
+      <span>New user? <button class="action-link" id="userRegisterLink">Create account</button></span>
+      <span><button class="action-link" id="userForgotBtn">Forgot password?</button></span>
+    </div>
+  </div>
+
+  <!-- DASHBOARDS (hidden until login) -->
+  <div class="dashboard" id="dashboardArea" style="display:none;">
+
+    <!-- ADMIN DASHBOARD -->
+    <div class="admin-dash" id="adminDashboard">
+      <div class="dash-header">
+        <h2><i class="fas fa-chart-line"></i> Admin Dashboard</h2>
+        <div><span class="badge"><i class="fas fa-box"></i> Orders</span> <button class="logout-btn" id="adminLogoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button></div>
+      </div>
+      <div id="adminOrdersContainer">
+        <div class="order-list" id="orderList"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="add-product-area">
+        <input type="text" id="productName" placeholder="Product name" value="New Product">
+        <input type="text" id="productPrice" placeholder="Price $" value="19">
+        <input type="text" id="productImage" placeholder="Image URL" value="https://placehold.co/150x110/2a7de1/white?text=New">
+        <button class="add-btn" id="addProductBtn"><i class="fas fa-plus-circle"></i> Add Product</button>
+      </div>
+      <div id="addProductMsg" class="msg"></div>
+    </div>
+
+    <!-- USER DASHBOARD -->
+    <div class="user-dash" id="userDashboard">
+      <div class="dash-header">
+        <h2><i class="fas fa-shopping-bag"></i> User Dashboard</h2>
+        <div><span class="badge"><i class="fas fa-tag"></i> Products</span> <button class="logout-btn" id="userLogoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button></div>
+      </div>
+      <div class="product-grid" id="userProductGrid"></div>
+      <div style="margin: 16px 0 6px; display: flex; gap: 12px; flex-wrap: wrap;">
+        <button class="auth-btn" id="orderSampleBtn" style="background:#1f5b96; color:white; border:none;"><i class="fas fa-cart-plus"></i> Order Sample</button>
+        <span style="align-self:center; font-size:14px; color:#2b4b6e;" id="orderFeedback"></span>
+      </div>
+      <div class="track-area">
+        <input type="text" id="trackOrderId" placeholder="Order ID (e.g. #ORD-001)" value="#ORD-001">
+        <button class="track-btn" id="trackOrderBtn"><i class="fas fa-search-location"></i> Track</button>
+      </div>
+      <div id="trackResult" class="track-result"><i class="fas fa-info-circle"></i> Enter order ID and click Track.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- USER DATABASE ----------
+    let users = [
+      { email: 'admin@shop.com', password: 'admin123', role: 'admin' },
+      { email: 'user@shop.com', password: 'user123', role: 'user' }
+    ];
+
+    // ---------- DATA ----------
+    let products = [];
+    let orders = [
+      { id: '#ORD-001', product: 'Sample Product', status: 'Pending', date: '2026-06-18' }
+    ];
+    let nextProductId = 1;
+    let nextOrderId = 2;
+    let currentRole = null; // 'admin' or 'user'
+
+    // ---------- DOM refs ----------
+    const adminLoginPanel = document.getElementById('adminLoginPanel');
+    const userLoginPanel = document.getElementById('userLoginPanel');
+    const showAdminBtn = document.getElementById('showAdminLoginBtn');
+    const showUserBtn = document.getElementById('showUserLoginBtn');
+    const adminLoginBtn = document.getElementById('adminLoginBtn');
+    const userLoginBtn = document.getElementById('userLoginBtn');
+    const adminError = document.getElementById('adminLoginError');
+    const userError = document.getElementById('userLoginError');
+    const adminForgotBtn = document.getElementById('adminForgotBtn');
+    const userForgotBtn = document.getElementById('userForgotBtn');
+    const adminRegisterLink = document.getElementById('adminRegisterLink');
+    const userRegisterLink = document.getElementById('userRegisterLink');
+    const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+    const userLogoutBtn = document.getElementById('userLogoutBtn');
+    const dashboardArea = document.getElementById('dashboardArea');
+    const orderList = document.getElementById('orderList');
+    const userProductGrid = document.getElementById('userProductGrid');
+    const addProductBtn = document.getElementById('addProductBtn');
+    const productName = document.getElementById('productName');
+    const productPrice = document.getElementById('productPrice');
+    const productImage = document.getElementById('productImage');
+    const addMsg = document.getElementById('addProductMsg');
+    const orderSampleBtn = document.getElementById('orderSampleBtn');
+    const orderFeedback = document.getElementById('orderFeedback');
+    const trackOrderBtn = document.getElementById('trackOrderBtn');
+    const trackOrderId = document.getElementById('trackOrderId');
+    const trackResult = document.getElementById('trackResult');
+
+    // ---------- RENDER ----------
+    function renderOrders() {
+      if (!orderList) return;
+      if (orders.length === 0) {
+        orderList.innerHTML = `<div style="padding:16px;text-align:center;color:#6b7f96;">No orders received.</div>`;
+        return;
+      }
+      orderList.innerHTML = orders.map((o, index) => `
+        <div class="order-item" data-index="${index}">
+          <span><strong>${o.id}</strong> · ${o.product}</span>
+          <span style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <select class="order-status-select" data-id="${o.id}">
+              <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
+              <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+              <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+              <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+            </select>
+            <span class="order-status">${o.status}</span>
+            <span style="font-size:13px;color:#4a668a;">${o.date}</span>
+          </span>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.order-status-select').forEach(sel => {
+        sel.addEventListener('change', function() {
+          const orderId = this.dataset.id;
+          const newStatus = this.value;
+          const order = orders.find(o => o.id === orderId);
+          if (order) {
+            order.status = newStatus;
+            const parentItem = this.closest('.order-item');
+            if (parentItem) {
+              const statusBadge = parentItem.querySelector('.order-status');
+              if (statusBadge) statusBadge.textContent = newStatus;
+            }
+            const trackId = trackOrderId.value.trim().toUpperCase();
+            if (trackId === orderId) {
+              trackResult.innerHTML = `<i class="fas fa-check-circle" style="color:#1f8b4c;"></i> <strong>${order.id}</strong> — ${order.product} · Status: <span style="font-weight:700;">${order.status}</span> (${order.date})`;
+            }
+          }
+        });
+      });
+    }
+
+    function renderProducts() {
+      if (!userProductGrid) return;
+      if (products.length === 0) {
+        userProductGrid.innerHTML = `<div style="grid-column:1/-1; padding:20px; text-align:center; color:#6b7f96;">No products yet. Admin can add products.</div>`;
+        return;
+      }
+      userProductGrid.innerHTML = products.map(p => `
+        <div class="product-card">
+          <img src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/150x110/e0e8f0/555?text=No+Image'">
+          <div class="pname">${p.name}</div>
+          <div class="pprice">$${p.price}</div>
+          <button class="paction" data-id="${p.id}"><i class="fas fa-shopping-cart"></i> Order</button>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('#userProductGrid .paction').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const id = parseInt(this.dataset.id);
+          const product = products.find(p => p.id === id);
+          if (product) {
+            const orderId = `#ORD-${String(nextOrderId++).padStart(3,'0')}`;
+            orders.push({ id: orderId, product: product.name, status: 'Pending', date: new Date().toISOString().slice(0,10) });
+            renderOrders();
+            orderFeedback.innerHTML = `✅ Ordered "${product.name}" (${orderId})`;
+            setTimeout(() => orderFeedback.innerHTML = '', 4000);
+          }
+        });
+      });
+    }
+
+    function refreshUI() {
+      renderOrders();
+      renderProducts();
+    }
+
+    // ---------- SHOW/HIDE LOGIN PANELS ----------
+    function setActivePanel(panel) {
+      adminLoginPanel.classList.remove('show');
+      userLoginPanel.classList.remove('show');
+      if (panel === 'admin') {
+        adminLoginPanel.classList.add('show');
+        showAdminBtn.classList.add('active');
+        showUserBtn.classList.remove('active');
+      } else {
+        userLoginPanel.classList.add('show');
+        showUserBtn.classList.add('active');
+        showAdminBtn.classList.remove('active');
+      }
+      adminError.textContent = '';
+      userError.textContent = '';
+      adminError.className = 'login-error';
+      userError.className = 'login-error';
+    }
+
+    // ---------- LOGIN ----------
+    function handleLogin(role) {
+      const emailInput = role === 'admin' ? document.getElementById('adminEmail') : document.getElementById('userEmail');
+      const passInput = role === 'admin' ? document.getElementById('adminPassword') : document.getElementById('userPassword');
+      const errorSpan = role === 'admin' ? adminError : userError;
+      const email = emailInput.value.trim();
+      const pass = passInput.value.trim();
+
+      const user = users.find(u => u.email === email && u.password === pass && u.role === role);
+      if (user) {
+        errorSpan.textContent = '';
+        errorSpan.className = 'login-error';
+        currentRole = role;
+        dashboardArea.style.display = 'grid';
+        // Show correct dashboard
+        document.getElementById('adminDashboard').style.display = role === 'admin' ? 'block' : 'none';
+        document.getElementById('userDashboard').style.display = role === 'user' ? 'block' : 'none';
+        // Hide login panels
+        adminLoginPanel.classList.remove('show');
+        userLoginPanel.classList.remove('show');
+        refreshUI();
+      } else {
+        errorSpan.textContent = '❌ Invalid email or password. Please check or create an account.';
+        errorSpan.className = 'login-error';
+      }
+    }
+
+    adminLoginBtn.addEventListener('click', () => handleLogin('admin'));
+    userLoginBtn.addEventListener('click', () => handleLogin('user'));
+
+    // Enter key support
+    document.getElementById('adminPassword').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin('admin'); });
+    document.getElementById('userPassword').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin('user'); });
+
+    // ---------- REGISTER ----------
+    function handleRegister(role) {
+      const emailInput = role === 'admin' ? document.getElementById('adminEmail') : document.getElementById('userEmail');
+      const passInput = role === 'admin' ? document.getElementById('adminPassword') : document.getElementById('userPassword');
+      const errorSpan = role === 'admin' ? adminError : userError;
+      const email = emailInput.value.trim();
+      const pass = passInput.value.trim();
+
+      if (!email || !pass) {
+        errorSpan.textContent = '❌ Please enter both email and password.';
+        errorSpan.className = 'login-error';
+        return;
+      }
+      if (users.find(u => u.email === email)) {
+        errorSpan.textContent = '❌ Email already registered. Please login.';
+        errorSpan.className = 'login-error';
+        return;
+      }
+      users.push({ email, password: pass, role });
+      errorSpan.textContent = '✅ Account created! You can now login.';
+      errorSpan.className = 'login-success';
+      // Auto-fill the password for convenience
+      passInput.value = pass;
+    }
+
+    adminRegisterLink.addEventListener('click', () => handleRegister('admin'));
+    userRegisterLink.addEventListener('click', () => handleRegister('user'));
+
+    // ---------- FORGOT PASSWORD ----------
+    function handleForgot(role) {
+      const emailInput = role === 'admin' ? document.getElementById('adminEmail') : document.getElementById('userEmail');
+      const errorSpan = role === 'admin' ? adminError : userError;
+      const email = emailInput.value.trim();
+      if (email) {
+        const user = users.find(u => u.email === email && u.role === role);
+        if (user) {
+          alert(`🔐 Password reset link sent to ${email}\n(Demo: your password is "${user.password}")`);
+        } else {
+          alert(`No ${role} account found with email: ${email}. Please register first.`);
+        }
+      } else {
+        alert('Please enter your email address first.');
+      }
+    }
+
+    adminForgotBtn.addEventListener('click', () => handleForgot('admin'));
+    userForgotBtn.addEventListener('click', () => handleForgot('user'));
+
+    // ---------- LOGOUT ----------
+    function handleLogout() {
+      currentRole = null;
+      dashboardArea.style.display = 'none';
+      // Show login panels based on last active role
+      if (showAdminBtn.classList.contains('active')) {
+        adminLoginPanel.classList.add('show');
+        userLoginPanel.classList.remove('show');
+      } else {
+        userLoginPanel.classList.add('show');
+        adminLoginPanel.classList.remove('show');
+      }
+      // Clear error messages
+      adminError.textContent = '';
+      userError.textContent = '';
+      adminError.className = 'login-error';
+      userError.className = 'login-error';
+    }
+
+    adminLogoutBtn.addEventListener('click', handleLogout);
+    userLogoutBtn.addEventListener('click', handleLogout);
+
+    // ---------- TOGGLE LOGIN PANELS ----------
+    showAdminBtn.addEventListener('click', () => {
+      if (currentRole) return; // Don't switch if logged in
+      setActivePanel('admin');
+    });
+    showUserBtn.addEventListener('click', () => {
+      if (currentRole) return;
+      setActivePanel('user');
+    });
+
+    // ---------- ADD PRODUCT ----------
+    addProductBtn.addEventListener('click', function() {
+      const name = productName.value.trim();
+      const price = parseFloat(productPrice.value);
+      const image = productImage.value.trim() || 'https://placehold.co/150x110/e0e8f0/555?text=Product';
+      if (!name || isNaN(price) || price <= 0) {
+        addMsg.textContent = '⚠️ Please enter valid name and price.';
+        return;
+      }
+      const newProduct = { id: nextProductId++, name, price, image };
+      products.push(newProduct);
+      renderProducts();
+      addMsg.textContent = `✅ Product "${name}" added!`;
+      productName.value = '';
+      productPrice.value = '';
+      productImage.value = '';
+      setTimeout(() => addMsg.textContent = '', 3000);
+    });
+
+    // ---------- ORDER SAMPLE ----------
+    orderSampleBtn.addEventListener('click', function() {
+      if (products.length === 0) {
+        orderFeedback.innerHTML = '⚠️ No products to order. Add products via admin.';
+        return;
+      }
+      const randomProduct = products[Math.floor(Math.random() * products.length)];
+      const orderId = `#ORD-${String(nextOrderId++).padStart(3,'0')}`;
+      orders.push({ id: orderId, product: randomProduct.name, status: 'Pending', date: new Date().toISOString().slice(0,10) });
+      renderOrders();
+      orderFeedback.innerHTML = `🛒 Ordered "${randomProduct.name}" (${orderId})`;
+      setTimeout(() => orderFeedback.innerHTML = '', 4000);
+    });
+
+    // ---------- TRACK ----------
+    trackOrderBtn.addEventListener('click', function() {
+      const id = trackOrderId.value.trim().toUpperCase();
+      const order = orders.find(o => o.id === id);
+      if (order) {
+        trackResult.innerHTML = `<i class="fas fa-check-circle" style="color:#1f8b4c;"></i> <strong>${order.id}</strong> — ${order.product} · Status: <span style="font-weight:700;">${order.status}</span> (${order.date})`;
+      } else {
+        trackResult.innerHTML = `<i class="fas fa-exclamation-triangle" style="color:#b85c2a;"></i> No order found with ID "${id}".`;
+      }
+    });
+
+    // ---------- INIT ----------
+    setActivePanel('admin');
+    dashboardArea.style.display = 'none';
+    renderOrders();
+    renderProducts();
+
+    console.log('E‑Shop ready. Login, Register, Forgot password all work.');
+  })();
+</script>
+</body>
+</html>
